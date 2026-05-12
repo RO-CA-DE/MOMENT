@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BUBBLE</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+
+body{
+  background:#000;
+  color:#fff;
+  height:100vh;
+  overflow:hidden;
+}
+
+.app{
+  width:100%;
+  max-width:430px;
+  height:100vh;
+  margin:auto;
+  background:#000;
+  position:relative;
+  overflow:hidden;
+}
+
+.header{
+  height:65px;
+  border-bottom:1px solid #1d1d1d;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 20px;
+  backdrop-filter:blur(20px);
+}
+
+.logo{
+  font-size:24px;
+  font-weight:700;
+  letter-spacing:-1px;
+}
+
+.badge-count{
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  background:#fff;
+  color:#000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  font-weight:700;
+}
+
+.screen{
+  height:calc(100vh - 140px);
+  overflow-y:auto;
+  padding-bottom:40px;
+  display:none;
+}
+
+.screen.active{
+  display:block;
+}
+
+.tabs{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:75px;
+  background:#050505;
+  border-top:1px solid #1d1d1d;
+  display:flex;
+}
+
+.tab{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  color:#777;
+  font-size:12px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.tab.active{
+  color:#fff;
+}
+
+.artist-card{
+  margin:18px;
+  background:#0c0c0c;
+  border:1px solid #1b1b1b;
+  border-radius:28px;
+  padding:18px;
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.profile{
+  width:58px;
+  height:58px;
+  border-radius:50%;
+  background:#fff;
+}
+
+.info{
+  flex:1;
+}
+
+.name{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:18px;
+  font-weight:700;
+}
+
+.artist-badge{
+  width:17px;
+  height:17px;
+  background:#fff;
+  color:#000;
+  font-size:10px;
+  font-weight:700;
+
+  clip-path: polygon(
+    50% 0%, 61% 7%, 75% 4%, 82% 15%,
+    96% 18%, 93% 32%, 100% 50%, 93% 68%,
+    96% 82%, 82% 85%, 75% 96%, 61% 93%,
+    50% 100%, 39% 93%, 25% 96%, 18% 85%,
+    4% 82%, 7% 68%, 0% 50%, 7% 32%,
+    4% 18%, 18% 15%, 25% 4%, 39% 7%
+  );
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.status{
+  color:#888;
+  margin-top:5px;
+  font-size:13px;
+}
+
+.day{
+  margin-top:8px;
+  font-size:12px;
+  color:#fff;
+}
+
+.chat-area{
+  padding:15px;
+}
+
+.message{
+  margin-bottom:18px;
+  display:flex;
+  flex-direction:column;
+}
+
+.message.user{
+  align-items:flex-end;
+}
+
+.bubble{
+  max-width:75%;
+  padding:14px 16px;
+  border-radius:22px;
+  font-size:15px;
+  line-height:1.4;
+}
+
+.user .bubble{
+  background:#fff;
+  color:#000;
+  border-bottom-right-radius:8px;
+}
+
+.artist .bubble{
+  background:#111;
+  border:1px solid #222;
+  color:#fff;
+  border-bottom-left-radius:8px;
+}
+
+.time{
+  font-size:11px;
+  color:#777;
+  margin-top:6px;
+  padding:0 4px;
+}
+
+.input-area{
+  position:absolute;
+  bottom:75px;
+  width:100%;
+  padding:14px;
+  background:#000;
+  border-top:1px solid #1d1d1d;
+  display:flex;
+  gap:10px;
+}
+
+.input{
+  flex:1;
+  background:#111;
+  border:none;
+  height:52px;
+  border-radius:20px;
+  padding:0 18px;
+  color:#fff;
+  outline:none;
+}
+
+.send{
+  width:52px;
+  border:none;
+  border-radius:18px;
+  background:#fff;
+  color:#000;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.setting-item{
+  margin:15px;
+  background:#0d0d0d;
+  border:1px solid #1b1b1b;
+  border-radius:22px;
+  padding:18px;
+  font-size:15px;
+}
+
+.switch{
+  float:right;
+}
+
+.login{
+  position:absolute;
+  inset:0;
+  background:#000;
+  z-index:999;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:30px;
+}
+
+.login h1{
+  font-size:45px;
+  margin-bottom:40px;
+}
+
+.login input{
+  height:58px;
+  background:#111;
+  border:none;
+  border-radius:20px;
+  padding:0 20px;
+  color:#fff;
+  margin-bottom:15px;
+}
+
+.login button{
+  height:58px;
+  border:none;
+  border-radius:20px;
+  background:#fff;
+  color:#000;
+  font-size:16px;
+  font-weight:700;
+}
+
+.admin-panel{
+  margin:15px;
+  padding:15px;
+  background:#0e0e0e;
+  border-radius:20px;
+  border:1px solid #222;
+}
+
+.admin-title{
+  margin-bottom:12px;
+  font-weight:700;
+}
+
+.question{
+  padding:12px;
+  border-radius:15px;
+  background:#151515;
+  margin-bottom:10px;
+}
+
+.reply-btn{
+  margin-top:8px;
+  background:#fff;
+  color:#000;
+  border:none;
+  border-radius:12px;
+  padding:8px 14px;
+  font-size:12px;
+  cursor:pointer;
+}
+
+textarea{
+  width:100%;
+  margin-top:8px;
+  background:#0a0a0a;
+  border:1px solid #222;
+  color:#fff;
+  border-radius:12px;
+  padding:10px;
+  resize:none;
+}
+
+.story{
+  margin:18px;
+  height:160px;
+  border-radius:28px;
+  background:linear-gradient(to bottom,#111,#000);
+  border:1px solid #222;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+}
+
+.story-title{
+  font-size:26px;
+  font-weight:700;
+}
+
+.story-sub{
+  color:#999;
+  margin-top:5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="login" id="loginPage">
+  <h1>BUBBLE</h1>
+
+  <input id="idInput" placeholder="ID"/>
+  <input id="pwInput" type="password" placeholder="PASSWORD"/>
+
+  <button onclick="login()">ENTER</button>
+
+  <div style="margin-top:20px;color:#777;font-size:13px;">
+    ARTIST / 1111<br>
+    FAN / 1111
+  </div>
+</div>
+
+<div class="header">
+  <div class="logo">bubble</div>
+  <div class="badge-count" id="notif">0</div>
+</div>
+
+<!-- FRIEND -->
+<div class="screen active" id="friends">
+
+  <div class="story">
+    <div class="story-title">AHJIN</div>
+    <div class="story-sub">typing now...</div>
+  </div>
+
+  <div class="artist-card">
+
+    <div class="profile"></div>
+
+    <div class="info">
+      <div class="name">
+        AHJIN
+
+        <div class="artist-badge">
+          ✓
+        </div>
+      </div>
+
+      <div class="status">
+        online now
+      </div>
+
+      <div class="day">
+        DAY 127 ❤️
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- CHAT -->
+<div class="screen" id="chat">
+
+  <div class="chat-area" id="chatArea"></div>
+
+  <div id="adminArea"></div>
+
+</div>
+
+<!-- SETTINGS -->
+<div class="screen" id="settings">
+
+  <div class="setting-item">
+    Dark Mode
+    <span class="switch">ON</span>
+  </div>
+
+  <div class="setting-item">
+    Notification
+    <span class="switch">ON</span>
+  </div>
+
+  <div class="setting-item" onclick="resetData()">
+    Reset Chat
+  </div>
+
+  <div class="setting-item" onclick="logout()">
+    Logout
+  </div>
+
+</div>
+
+<div class="input-area">
+  <input class="input" id="messageInput" placeholder="Message..."/>
+  <button class="send" onclick="sendMessage()">↑</button>
+</div>
+
+<div class="tabs">
+
+  <div class="tab active" onclick="changeTab('friends',this)">
+    👥
+    <span>Friends</span>
+  </div>
+
+  <div class="tab" onclick="changeTab('chat',this)">
+    💬
+    <span>Chat</span>
+  </div>
+
+  <div class="tab" onclick="changeTab('settings',this)">
+    ⚙
+    <span>Settings</span>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+
+let currentUser = null;
+
+let chats = JSON.parse(localStorage.getItem("bubbleChats")) || [];
+
+function login(){
+
+  const id = document.getElementById("idInput").value;
+  const pw = document.getElementById("pwInput").value;
+
+  if(id === "ARTIST" && pw === "1111"){
+    currentUser = "artist";
+  }
+
+  else if(id === "FAN" && pw === "1111"){
+    currentUser = "fan";
+  }
+
+  else{
+    alert("Wrong account");
+    return;
+  }
+
+  localStorage.setItem("bubbleUser", currentUser);
+
+  document.getElementById("loginPage").style.display = "none";
+
+  renderChat();
+
+  if(currentUser === "artist"){
+    renderAdmin();
+  }
+}
+
+function autoLogin(){
+
+  const saved = localStorage.getItem("bubbleUser");
+
+  if(saved){
+    currentUser = saved;
+    document.getElementById("loginPage").style.display = "none";
+
+    renderChat();
+
+    if(currentUser === "artist"){
+      renderAdmin();
+    }
+  }
+}
+
+autoLogin();
+
+function changeTab(tab,el){
+
+  document.querySelectorAll(".screen").forEach(s=>{
+    s.classList.remove("active");
+  });
+
+  document.getElementById(tab).classList.add("active");
+
+  document.querySelectorAll(".tab").forEach(t=>{
+    t.classList.remove("active");
+  });
+
+  el.classList.add("active");
+}
+
+function sendMessage(){
+
+  const input = document.getElementById("messageInput");
+
+  if(!input.value.trim()) return;
+
+  chats.push({
+    sender: currentUser,
+    text: input.value,
+    reply:null,
+    time:new Date().toLocaleTimeString([],{
+      hour:'2-digit',
+      minute:'2-digit'
+    })
+  });
+
+  localStorage.setItem("bubbleChats", JSON.stringify(chats));
+
+  input.value = "";
+
+  renderChat();
+
+  renderAdmin();
+
+  document.getElementById("notif").innerText =
+    chats.filter(c=>!c.reply).length;
+}
+
+function renderChat(){
+
+  const area = document.getElementById("chatArea");
+
+  area.innerHTML = "";
+
+  chats.forEach((chat,index)=>{
+
+    if(currentUser === "fan"){
+
+      if(chat.sender !== "fan") return;
+    }
+
+    area.innerHTML += `
+
+      <div class="message user">
+        <div class="bubble">
+          ${chat.text}
+        </div>
+        <div class="time">
+          ${chat.time}
+        </div>
+      </div>
+
+      ${chat.reply ? `
+
+      <div class="message artist">
+        <div class="bubble">
+
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:13px;font-weight:700;">
+
+            AHJIN
+
+            <div class="artist-badge">
+              ✓
+            </div>
+
+          </div>
+
+          ${chat.reply}
+
+        </div>
+
+        <div class="time">
+          읽음 · 방금
+        </div>
+
+      </div>
+
+      ` : ''}
+
+    `;
+  });
+
+  area.scrollTop = area.scrollHeight;
+}
+
+function renderAdmin(){
+
+  if(currentUser !== "artist") return;
+
+  const admin = document.getElementById("adminArea");
+
+  admin.innerHTML = `
+
+    <div class="admin-panel">
+
+      <div class="admin-title">
+        FAN QUESTIONS
+      </div>
+
+      ${chats.map((chat,index)=>`
+
+        <div class="question">
+
+          ${chat.text}
+
+          <textarea id="reply-${index}" rows="3" placeholder="Reply..."></textarea>
+
+          <button class="reply-btn" onclick="replyMessage(${index})">
+            SEND REPLY
+          </button>
+
+        </div>
+
+      `).join("")}
+
+    </div>
+
+  `;
+}
+
+function replyMessage(index){
+
+  const value =
+    document.getElementById(`reply-${index}`).value;
+
+  if(!value.trim()) return;
+
+  chats[index].reply = value;
+
+  localStorage.setItem("bubbleChats", JSON.stringify(chats));
+
+  renderChat();
+
+  renderAdmin();
+}
+
+function logout(){
+
+  localStorage.removeItem("bubbleUser");
+
+  location.reload();
+}
+
+function resetData(){
+
+  localStorage.removeItem("bubbleChats");
+
+  location.reload();
+}
+
+</script>
+
+</body>
+</html>
